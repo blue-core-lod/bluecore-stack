@@ -47,6 +47,9 @@ AIRFLOW_PROJ_DIR=.
 # Client 1: bluecore_api
 API_KEYCLOAK_CLIENT_ID=bluecore_api
 BLUECORE_URL=http://localhost
+# The login scripts/dev/load-data and load-profiles use.
+API_KEYCLOAK_USER=developer
+API_KEYCLOAK_PASSWORD=123456
 
 # Client 2: airflow_client
 AIRFLOW_KEYCLOAK_CLIENT_ID=bluecore_workflows

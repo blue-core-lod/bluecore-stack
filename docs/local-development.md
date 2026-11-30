@@ -50,8 +50,7 @@ export LOCAL_DCTAP_DANCER_DIR=/path/to/dctap-dancer
 export LOCAL_BLUECORE_AIRFLOW_COMMON_DIR=/path/to/bluecore-airflow-common
 export LOCAL_GRAPH_TOOLBOX_DIR=/path/to/graph-toolbox  # the Airflow plugin
 ```
-`scripts/dev/run`, `scripts/dev/update-stack`, and `scripts/dev/load-data` use 
-the `local-repo-paths`.
+`scripts/dev/run` and `scripts/dev/update-stack` use the `local-repo-paths`.
 
 ## 🔄 Keep Blue Core Repositories Current
 
@@ -198,25 +197,20 @@ If you change compose files or Nginx configuration, recreate the stack:
 ## 📥 Load Data
 
 `scripts/dev/load-data` ingests a Bibframe JSON-LD document into the running 
-local stack. It runs the `bluecore` CLI from the sibling `bluecore_api` project 
-and points it at the Nginx-fronted local stack.
+stack. It runs the `bluecore` CLI with this repo's `.env`, which says where the 
+stack is (`BLUECORE_URL`, `KEYCLOAK_EXTERNAL_URL`) and how to log in 
+(`API_KEYCLOAK_USER`, `API_KEYCLOAK_PASSWORD`).
 
 ```bash
 ./scripts/dev/load-data https://example.org/some/batch.jsonld
 ./scripts/dev/load-data  # prompt for bundled sample dev data
 ```
 
-If `bluecore_api` is not in the default sibling location, set `LOCAL_BLUECORE_API_DIR` 
-or the legacy `BLUECORE_API_DIR` override:
-
-```bash
-LOCAL_BLUECORE_API_DIR=/path/to/bluecore_api ./scripts/dev/load-data
-```
-
 ## 🧩 Load Resource Templates
 
 `scripts/dev/load-profiles` loads Sinopia Resource Templates into the running 
-local stack by pulling them from a remote bluecore instance. 
+stack by pulling them from a remote bluecore instance. Like `load-data`, it 
+reads the stack's location and login from this repo's `.env`.
 
 ```bash
 ./scripts/dev/load-profiles                        # prompt, then pull from the default remote
