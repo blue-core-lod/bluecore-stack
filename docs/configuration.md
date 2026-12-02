@@ -39,6 +39,13 @@ AIRFLOW_WWW_USER_USERNAME=developer
 AIRFLOW_WWW_USER_PASSWORD=123456
 AIRFLOW_EXTERNAL_URL=http://localhost/workflows/
 AIRFLOW_INTERNAL_URL=http://airflow-apiserver:8080/workflows/
+# Used by the Airflow plugins to reach the Blue Core API from the server
+# (the API's own root, no /api). Optional tunables, shown with their defaults:
+#   BLUECORE_REQUEST_TIMEOUT: seconds per upstream request, must be > 0
+#   BLUECORE_MAX_RETRIES: retries for GET/HEAD, between 0 and 5
+BLUECORE_API_INTERNAL_URL=http://bc_api:8100
+# BLUECORE_REQUEST_TIMEOUT=10
+# BLUECORE_MAX_RETRIES=2
 AIRFLOW_PROJ_DIR=.
 
 ######################
@@ -47,13 +54,6 @@ AIRFLOW_PROJ_DIR=.
 # Client 1: bluecore_api
 API_KEYCLOAK_CLIENT_ID=bluecore_api
 BLUECORE_URL=http://localhost
-# Used by the Airflow plugins to reach the Blue Core API from the server
-# (the API's own root, no /api). Optional tunables, shown with their defaults:
-#   BLUECORE_REQUEST_TIMEOUT: seconds per upstream request, must be > 0
-#   BLUECORE_MAX_RETRIES: retries for GET/HEAD, between 0 and 5
-BLUECORE_API_INTERNAL_URL=http://bc_api:8100
-# BLUECORE_REQUEST_TIMEOUT=10
-# BLUECORE_MAX_RETRIES=2
 
 # Client 2: airflow_client
 AIRFLOW_KEYCLOAK_CLIENT_ID=bluecore_workflows
