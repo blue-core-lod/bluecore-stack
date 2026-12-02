@@ -50,8 +50,8 @@ x-workflows-local: &workflows-local
     AIRFLOW__API_AUTH__JWT_SECRET: bluecore-dev-jwt-secret
     AIRFLOW__API__SECRET_KEY: bluecore-dev-flask-secret
     AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "false"
-    # How the plugins reach the Blue Core API and Airflow inside Docker.
-    BLUECORE_API_INTERNAL_URL: ${BLUECORE_API_INTERNAL_URL:-http://bc_api:8100}
+    # How the plugins reach Airflow inside Docker. BLUECORE_API_INTERNAL_URL
+    # comes from x-airflow-common in compose-base.yaml.
     AIRFLOW_API_INTERNAL_URL: ${AIRFLOW_API_INTERNAL_URL:-http://airflow-apiserver:8080/workflows}
     # Use your local code instead of the versions installed in the image.
     PYTHONPATH: /marc_bibframe/src:/bluecore_models/src:/bluecore_airflow_common/src:/bluecore_graph_toolbox/src:/opt/airflow

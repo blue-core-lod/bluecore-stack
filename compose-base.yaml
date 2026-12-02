@@ -32,6 +32,9 @@ x-airflow-common:
     AIRFLOW__WEBSERVER__ALLOWED_PAYLOAD_SIZE: 250.0
     AIRFLOW_VAR_SINOPIA_ENV: ${AIRFLOW_VAR_SINOPIA_ENV:-dev}
     AIRFLOW_VAR_BLUECORE_URL: ${BLUECORE_URL:-https://bcld.info}
+    # How the Airflow plugins reach the Blue Core API inside Docker (no /api;
+    # nginx strips that prefix before proxying to bc_api).
+    BLUECORE_API_INTERNAL_URL: ${BLUECORE_API_INTERNAL_URL:-http://bc_api:8100}
     KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN:-admin}
     KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-gracious-professed}
     # yamllint disable rule:line-length
