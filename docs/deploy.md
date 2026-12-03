@@ -61,7 +61,8 @@ Move every browser-facing URL from `localhost` to the public HTTPS origin
 | `CORS_ORIGIN` | `*` | Lock to the public origin, e.g. `https://bcld.info` |
 
 > ✅ Leave the internal service URLs as-is — `KEYCLOAK_INTERNAL_URL`,
-> `KEYCLOAK_MIDDLEWARE_BASE`, and `AIRFLOW_INTERNAL_URL` use Docker service names
+> `KEYCLOAK_MIDDLEWARE_BASE`, `AIRFLOW_INTERNAL_URL`, and
+> `BLUECORE_API_INTERNAL_URL` use Docker service names
 > and don't change between environments.
 
 ---
