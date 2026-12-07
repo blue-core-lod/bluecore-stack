@@ -6,6 +6,8 @@ samlapi_formauth.py
 !/logs/.keepme
 /uploads/*
 !/uploads/.keepme
+/reports/*
+!/reports/.keepme
 # DCTap Dancer workspaces (Marva profiles), bind-mounted into the container
 /dctap-dancer-data/*
 !/dctap-dancer-data/.keepme
