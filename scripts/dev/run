@@ -19,6 +19,15 @@ set -euo pipefail
 ## No subset flag = everything. Subset flags are ignored in --image mode.
 ## Your local bluecore-models is used by the API and Airflow; your local
 ## bluecore-airflow-common and graph-toolbox (Airflow plugin) by Airflow.
+##
+## Run a service from a git worktree (local mode): put --worktree NAME right
+## after its --api, --marva, --sinopia or --airflow flag.
+##
+##   ./scripts/dev/run --sinopia --worktree t271-sinopia-derived-from
+##   ./scripts/dev/run --marva --worktree my-marva --sinopia --worktree my-sinopia
+##
+## The worktree is looked up at ../NAME, then in that service's repo folder
+## (e.g. ../sinopia_editor/NAME). --airflow worktrees are bluecore-workflows.
 ################################################################################
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -33,16 +42,28 @@ export AIRFLOW_UID=50000
 mode="local"
 selected=0  # 1 once any subset flag is seen (so no flag = everything)
 profiles=()
-for arg in "$@"; do
+service=""  # the last subset flag seen, which --worktree applies to
+api_worktree="" marva_worktree="" sinopia_worktree="" airflow_worktree=""
+while [[ "$#" -gt 0 ]]; do
+  arg="$1"
   case "$arg" in
     --image)   mode="image" ;;
-    --api)     selected=1 ;;  # core only
-    --marva)   selected=1; profiles+=("marva") ;;
-    --sinopia) selected=1; profiles+=("sinopia") ;;
-    --airflow) selected=1; profiles+=("airflow") ;;
-    -h|--help) sed -n '3,21p' "${BASH_SOURCE[0]}"; exit 0 ;;
+    --api)     selected=1; service="api" ;;  # core only
+    --marva)   selected=1; service="marva"; profiles+=("marva") ;;
+    --sinopia) selected=1; service="sinopia"; profiles+=("sinopia") ;;
+    --airflow) selected=1; service="airflow"; profiles+=("airflow") ;;
+    --worktree)
+      if [[ "$#" -lt 2 || -z "$2" || "$2" == --* ]]; then
+        echo "❌ --worktree needs a worktree name" >&2; exit 1
+      fi
+      if [[ -z "$service" ]]; then
+        echo "❌ --worktree must follow --api, --marva, --sinopia or --airflow" >&2; exit 1
+      fi
+      printf -v "${service}_worktree" '%s' "$2"; shift ;;
+    -h|--help) sed -n '3,30p' "${BASH_SOURCE[0]}"; exit 0 ;;
     *) echo "Unknown option: $arg" >&2; exit 1 ;;
   esac
+  shift
 done
 
 if [[ "$mode" == "image" ]]; then
@@ -51,6 +72,30 @@ if [[ "$mode" == "image" ]]; then
   docker compose -f compose-dev.yaml up
   exit $?
 fi
+
+# Local mode: point each service given a --worktree at it. A worktree is looked
+# up as a sibling first, then in that service's repo folder (../<repo>/NAME),
+# which works whether the folder is the main checkout or holds it alongside
+# its worktrees.
+use_worktree() {
+  local dir_var="$1" repo="$2" name="$3" path
+  [[ -n "$name" ]] || return 0
+  local paths=("$ROOT_DIR/../$repo/$name" "$ROOT_DIR/../$name" )
+  for path in "${paths[@]}"; do
+    if [[ -d "$path" ]]; then
+      export "$dir_var=$(cd "$path" && pwd)"
+      echo "🌿 $repo worktree: ${!dir_var}"
+      return 0
+    fi
+  done
+  echo "❌ Worktree '$name' not found at either path:" >&2
+  printf '   %s\n' "${paths[@]}" >&2
+  exit 1
+}
+use_worktree LOCAL_BLUECORE_API_DIR bluecore_api "$api_worktree"
+use_worktree LOCAL_MARVA_DIR marva_editor "$marva_worktree"
+use_worktree LOCAL_SINOPIA_DIR sinopia_editor "$sinopia_worktree"
+use_worktree LOCAL_BLUECORE_WORKFLOWS_DIR bluecore-workflows "$airflow_worktree"
 
 # Local mode: select profiles. No subset flag => run everything.
 if [[ "$selected" == "0" ]]; then
