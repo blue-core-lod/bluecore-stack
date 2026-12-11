@@ -161,6 +161,31 @@ sibling checkouts and the `graph-toolbox` submodule). If any are missing it
 lists them all and stops before starting Docker, so Docker never creates empty 
 placeholder folders. Install them with `./scripts/dev/update-stack --install`.
 
+To run a service from a git worktree instead of its main checkout, put 
+`--worktree NAME` right after its `--api`, `--marva`, `--sinopia`, or 
+`--airflow` flag (Airflow worktrees are of `bluecore-workflows`). `run` looks 
+for each worktree at `../NAME`, then in that service's repo folder (e.g. 
+`../sinopia_editor/NAME`), and stops if neither exists:
+
+```bash
+./scripts/dev/run --sinopia --worktree t271-sinopia-derived-from
+./scripts/dev/run --marva --worktree my-marva --sinopia --worktree my-sinopia
+```
+
+> [!NOTE]
+> If you keep a service's worktrees inside its repo folder with the main 
+> checkout beside them, e.g. worktrees in `../sinopia_editor/` and the main 
+> repo in `../sinopia_editor/sinopia_editor`, update that service's default in 
+> `scripts/dev/local-repo-paths` (or export the variable) to point at the main 
+> checkout:
+>
+> ```bash
+> : "${LOCAL_SINOPIA_DIR:=$ROOT_DIR/../sinopia_editor/sinopia_editor}"
+> ```
+>
+> Otherwise runs without `--worktree`, and `update-stack`, look for the repo at 
+> `../sinopia_editor` and report it missing.
+
 ## 🔁 Live Reload Behavior
 
 | Service | URL | Live reload behavior |

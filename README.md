@@ -136,6 +136,7 @@ graph LR;
 | Run local development stack | `./scripts/dev/run`                                                                                               |
 | Bring the stack down | `./scripts/dev/down` ([Local development](docs/local-development.md#-bring-the-stack-down))                       |
 | Run a subset | `./scripts/dev/run --sinopia` ([Local development](docs/local-development.md#run-the-stack))                      |
+| Run a service from a git worktree | `./scripts/dev/run --sinopia --worktree NAME` ([Local development](docs/local-development.md#-run-the-stack)) |
 | Keep sibling repos + submodule current | `./scripts/dev/update-stack` ([Local development](docs/local-development.md#-keep-blue-core-repositories-current)) |
 | Load sample or remote JSON-LD data | `./scripts/dev/load-data` (**Airflow running required**)                                                          |
 | Load Sinopia resource templates | `./scripts/dev/load-profiles` ([Local development](docs/local-development.md#-load-resource-templates))            |
@@ -158,3 +159,5 @@ graph LR;
 
 - The first local-source run builds images and installs frontend dependencies, so it can take a few minutes.
 - If a service is disabled in subset mode, the landing page greys it out and refreshes its status periodically.
+- `--worktree NAME` follows `--api`, `--marva`, `--sinopia`, or `--airflow` and can be repeated, e.g. `./scripts/dev/run --marva --worktree my-marva --sinopia --worktree my-sinopia`. Each worktree is looked up at `../NAME`, then `../<repo>/NAME` (e.g. `../sinopia_editor/NAME`).
+- If you keep worktrees in `../sinopia_editor/` with the main repo at `../sinopia_editor/sinopia_editor`, update `LOCAL_SINOPIA_DIR` in `scripts/dev/local-repo-paths` to point at the main checkout (likewise for the other repos). See [Local development](docs/local-development.md#-run-the-stack).
